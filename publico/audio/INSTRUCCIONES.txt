@@ -1,0 +1,15 @@
+AUDIO DE INICIO — Mundo Kínder 3D
+====================================
+
+Coloca tu archivo MP3 en esta carpeta con el nombre:
+
+    inicio.mp3
+
+El sistema lo cargará automáticamente al iniciar la pantalla de carga.
+Características recomendadas:
+  - Duración: 60-120 segundos (se repite en loop)
+  - Formato: MP3, 128kbps o superior
+  - Estilo: Música alegre y suave para niños
+
+El audio hace fade-in al entrar y fade-out al salir hacia el juego.
+Si el archivo no existe, la app funciona normalmente sin audio.

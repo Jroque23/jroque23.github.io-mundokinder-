@@ -1,0 +1,57 @@
+/* juego-numeros.css — Isla de los Números v1 */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Nunito',sans-serif;background:#87CEEB;user-select:none;-webkit-tap-highlight-color:transparent;}
+#canvas-numeros{position:fixed;inset:0;width:100%!important;height:100%!important;display:block;z-index:0;background:#87CEEB;}
+#capa-particulas{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:150;}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(255,255,255,0.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:2px solid rgba(255,107,138,0.25);box-shadow:0 3px 18px rgba(0,0,0,.10);z-index:100;}
+#btn-volver{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,107,138,0.4);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s;flex-shrink:0;}
+#btn-volver:hover{transform:scale(1.12);}
+#hud-centro{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden;}
+#hud-nivel{font-size:11px;font-weight:700;color:#FF6B8A;letter-spacing:1px;text-transform:uppercase;}
+#hud-instruccion{font-size:clamp(12px,3vw,16px);font-weight:800;color:#3D3A5C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw;}
+#hud-estrellas{display:flex;align-items:center;gap:4px;background:rgba(255,209,102,.15);border:1.5px solid rgba(255,209,102,.5);border-radius:30px;padding:5px 12px;font-size:17px;font-weight:900;color:#C8860A;flex-shrink:0;}
+
+/* Burbuja */
+#burbuja{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:90;background:white;border-radius:22px;padding:9px 22px;font-size:clamp(14px,3.8vw,19px);font-weight:900;color:#3D3A5C;box-shadow:0 5px 22px rgba(0,0,0,.14);border:3px solid #FF6B8A;white-space:nowrap;pointer-events:none;animation:burIn .45s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes burIn{from{transform:translateX(-50%) scale(.7) translateY(-12px);opacity:0;}to{transform:translateX(-50%) scale(1) translateY(0);opacity:1;}}
+
+#indicador-audio{position:fixed;top:122px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:6px;background:rgba(255,107,138,.12);border:1.5px solid rgba(255,107,138,.35);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;color:#FF6B8A;pointer-events:none;opacity:0;transition:opacity .3s;}
+#indicador-audio.on{opacity:1;}
+.onda{display:flex;gap:2px;align-items:flex-end;}
+.onda b{display:block;width:3px;border-radius:2px;background:#FF6B8A;animation:onA .8s ease-in-out infinite;font-style:normal;}
+.onda b:nth-child(1){height:5px;}.onda b:nth-child(2){height:11px;animation-delay:.15s;}.onda b:nth-child(3){height:7px;animation-delay:.3s;}.onda b:nth-child(4){height:13px;animation-delay:.1s;}
+@keyframes onA{0%,100%{transform:scaleY(.35);}50%{transform:scaleY(1);}}
+
+/* Contador de selección */
+#panel-contador{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);z-index:90;background:rgba(255,255,255,.95);border:3px solid #FF6B8A;border-radius:50px;padding:8px 24px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(255,107,138,.25);pointer-events:none;}
+#contador-label{font-size:13px;font-weight:700;color:#888;}
+#contador-seleccion{font-size:clamp(18px,4.5vw,26px);font-weight:900;color:#FF6B8A;}
+
+/* Puntos de nivel */
+#puntos-nivel{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:90;flex-wrap:wrap;justify-content:center;max-width:90vw;}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.4);border:2px solid rgba(255,255,255,.7);transition:all .3s;}
+.dot.hecho{background:#FFD166;border-color:#C8860A;transform:scale(1.25);}
+.dot.actual{background:white;border-color:white;transform:scale(1.35);box-shadow:0 0 8px rgba(255,255,255,.8);}
+
+/* Toast */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(60px);background:rgba(40,30,70,.9);color:white;padding:10px 20px;border-radius:50px;font-size:clamp(12px,3.5vw,15px);font-weight:700;pointer-events:none;z-index:160;opacity:0;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s;white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis;}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* Panel final */
+#panel-fin{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,10,50,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:200;opacity:0;pointer-events:none;transition:opacity .4s;}
+#panel-fin.visible{opacity:1;pointer-events:all;}
+#panel-fin.oculto{display:none;}
+#fin-caja{background:white;border-radius:26px;padding:clamp(22px,5vw,42px) clamp(22px,6vw,50px);text-align:center;max-width:390px;width:92%;box-shadow:0 22px 60px rgba(0,0,0,.28);animation:finIn .5s cubic-bezier(.34,1.56,.64,1) both;display:flex;flex-direction:column;gap:10px;}
+@keyframes finIn{from{transform:scale(.65) translateY(40px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+#fin-titulo{font-size:clamp(20px,5vw,28px);font-weight:900;color:#3D3A5C;}
+#fin-estrellas{display:flex;justify-content:center;gap:8px;}
+#fin-msg{font-size:clamp(13px,3vw,16px);color:#666;font-weight:600;}
+.btn-accion{padding:13px 22px;border:none;border-radius:50px;width:100%;font-family:'Nunito',sans-serif;font-size:clamp(14px,3.5vw,17px);font-weight:800;cursor:pointer;transition:transform .18s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-accion:hover{transform:translateY(-2px);}
+.btn-accion:active{transform:translateY(0);}
+.btn-accion.verde{background:linear-gradient(135deg,#7BDF7B,#4CAF50);color:white;box-shadow:0 5px 16px rgba(76,175,80,.35);}
+.btn-accion.morado{background:linear-gradient(135deg,#7C3AED,#9F67F5);color:white;box-shadow:0 5px 16px rgba(124,58,237,.35);}
+
+@media(max-width:480px){#hud{height:58px;padding:0 10px;}#btn-volver{width:40px;height:40px;}#burbuja{top:68px;font-size:13px;padding:7px 16px;}#indicador-audio{top:110px;}}

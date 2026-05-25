@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte de Aula — Mundo Kínder 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Nunito,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:20px;}
+
+/* ── Cabecera ── */
+.reporte-header{text-align:center;color:white;margin-bottom:28px;}
+.reporte-header h1{font-size:clamp(24px,5vw,38px);font-weight:900;text-shadow:0 3px 8px rgba(0,0,0,0.25);}
+.reporte-header p{opacity:0.88;font-size:15px;margin-top:6px;}
+.btn-volver{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.22);border:2px solid rgba(255,255,255,0.5);color:white;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;padding:8px 20px;border-radius:20px;cursor:pointer;text-decoration:none;margin-bottom:12px;transition:background 0.2s;}
+.btn-volver:hover{background:rgba(255,255,255,0.35);}
+.btn-actualizar{display:inline-flex;align-items:center;gap:6px;background:#FFD166;border:none;color:#5a3e00;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;padding:8px 20px;border-radius:20px;cursor:pointer;margin-left:10px;transition:opacity 0.2s;}
+.btn-actualizar:hover{opacity:0.85;}
+
+/* ── Contenedor principal ── */
+.reporte-contenedor{max-width:1100px;margin:0 auto;}
+
+/* ── Tarjetas de niños ── */
+.grid-ninos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;}
+.tarjeta-nino{background:white;border-radius:20px;padding:22px;box-shadow:0 8px 32px rgba(0,0,0,0.14);transition:transform 0.2s,box-shadow 0.2s;}
+.tarjeta-nino:hover{transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,0.20);}
+
+/* Cabecera de la tarjeta */
+.nino-cabecera{display:flex;align-items:center;gap:14px;margin-bottom:16px;border-bottom:2px dashed #f0f0f0;padding-bottom:14px;}
+.nino-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#C5A3FF,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:26px;}
+.nino-info h3{font-size:18px;font-weight:900;color:#3D3A5C;}
+.nino-info small{color:#888;font-size:12px;}
+
+/* Islas */
+.islas-lista{display:flex;flex-direction:column;gap:10px;}
+.isla-fila{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#fafafa;border:1.5px solid #f0f0f0;}
+.isla-icono{font-size:22px;width:32px;text-align:center;}
+.isla-datos{flex:1;}
+.isla-nombre{font-size:13px;font-weight:800;color:#3D3A5C;margin-bottom:3px;}
+.barra-progreso{background:#e8e8e8;border-radius:10px;height:10px;overflow:hidden;margin-bottom:4px;}
+.barra-fill{height:100%;border-radius:10px;transition:width 1s ease;}
+.isla-stats{font-size:11px;color:#888;display:flex;gap:10px;}
+.isla-stats span{display:flex;align-items:center;gap:3px;}
+.estrellas-isla{display:flex;gap:2px;margin-left:auto;}
+.estrella{font-size:16px;filter:grayscale(1);opacity:0.35;}
+.estrella.ganada{filter:none;opacity:1;}
+
+/* Sin datos */
+.sin-datos{text-align:center;color:#ccc;font-size:13px;padding:10px 0;}
+
+/* Total estrellas */
+.nino-total{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:2px dashed #f0f0f0;font-weight:800;color:#3D3A5C;font-size:14px;}
+.nino-total .badge-estrella{background:#FFD166;border-radius:20px;padding:4px 12px;display:inline-flex;align-items:center;gap:5px;color:#7a4c00;font-size:13px;}
+
+/* Promedio general */
+.promedio-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800;margin-left:auto;}
+.promedio-alto{background:#d4edda;color:#155724;}
+.promedio-medio{background:#fff3cd;color:#856404;}
+.promedio-bajo{background:#f8d7da;color:#721c24;}
+
+/* Cargando */
+.spinner{text-align:center;color:white;font-size:18px;padding:40px;opacity:0.85;}
+</style>
+</head>
+<body>
+
+<div class="reporte-contenedor">
+    <div class="reporte-header">
+        <a href="index.php" class="btn-volver">← Volver al Mundo</a>
+        <button class="btn-actualizar" onclick="cargarReporte()">↻ Actualizar</button>
+        <h1>📊 Reporte de Aula</h1>
+        <p>Resumen del rendimiento de cada niño por isla</p>
+    </div>
+
+    <div id="contenido-reporte">
+        <div class="spinner">⏳ Cargando datos...</div>
+    </div>
+</div>
+
+<script>
+const ISLAS = [
+    { key: 'vocales', nombre: 'Isla de las Vocales', icono: '🔤', color: '#FF6B9D' },
+    { key: 'numeros', nombre: 'Isla de los Números',  icono: '🔢', color: '#5BB5F5' },
+    { key: 'colores', nombre: 'Isla de los Colores',  icono: '🎨', color: '#7BDF7B' },
+];
+
+const AVATARES = {
+    conejo:'🐰',oso:'🐻',gato:'🐱',dinosaurio:'🦕',leon:'🦁',unicornio:'🦄',elefante:'🐘',zorro:'🦊'
+};
+
+async function cargarReporte() {
+    const cont = document.getElementById('contenido-reporte');
+    cont.innerHTML = '<div class="spinner">⏳ Cargando datos...</div>';
+
+    let datos;
+    try {
+        const r = await fetch('api/reporte.php');
+        datos   = await r.json();
+    } catch (e) {
+        cont.innerHTML = '<div class="spinner" style="color:#FFD166">⚠️ No se pudo conectar al servidor.<br><small>Verifica que el backend PHP esté funcionando.</small></div>';
+        return;
+    }
+
+    const ninos = datos.ninos || [];
+    if (!ninos.length) {
+        cont.innerHTML = '<div class="spinner">No hay niños registrados aún.</div>';
+        return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'grid-ninos';
+
+    ninos.forEach(n => {
+        const pct   = parseFloat(n.promedio_general) || 0;
+        const pcCls = pct >= 70 ? 'promedio-alto' : pct >= 40 ? 'promedio-medio' : 'promedio-bajo';
+        const fecha = n.ultima_sesion ? new Date(n.ultima_sesion).toLocaleDateString('es', {day:'2-digit',month:'short',year:'numeric'}) : '—';
+
+        let islasHTML = '';
+        ISLAS.forEach(isla => {
+            const est  = parseInt(n[isla.key + '_estrellas'])  || 0;
+            const pctI = parseInt(n[isla.key + '_porcentaje']) || 0;
+            const ac   = parseInt(n[isla.key + '_aciertos'])   || 0;
+            const err  = parseInt(n[isla.key + '_errores'])    || 0;
+            const veces= parseInt(n[isla.key + '_veces'])      || 0;
+            const jugado = pctI > 0 || veces > 0;
+
+            const estrellasSVG = [0,1,2].map(i =>
+                `<span class="estrella${i < est ? ' ganada' : ''}">⭐</span>`
+            ).join('');
+
+            islasHTML += `
+            <div class="isla-fila">
+                <span class="isla-icono">${isla.icono}</span>
+                <div class="isla-datos">
+                    <div class="isla-nombre">${isla.nombre}</div>
+                    ${jugado ? `
+                    <div class="barra-progreso">
+                        <div class="barra-fill" style="width:${pctI}%;background:${isla.color}"></div>
+                    </div>
+                    <div class="isla-stats">
+                        <span>✅ ${ac} aciertos</span>
+                        <span>❌ ${err} errores</span>
+                        <span>📊 ${pctI}%</span>
+                    </div>` : `<div class="sin-datos">No visitada aún</div>`}
+                </div>
+                <div class="estrellas-isla">${estrellasSVG}</div>
+            </div>`;
+        });
+
+        const card = document.createElement('div');
+        card.className = 'tarjeta-nino';
+        card.innerHTML = `
+            <div class="nino-cabecera">
+                <div class="nino-avatar">${AVATARES[n.avatar] || '👦'}</div>
+                <div class="nino-info">
+                    <h3>${escapeHTML(n.nombre)}</h3>
+                    <small>Última sesión: ${fecha}</small>
+                </div>
+                <span class="promedio-badge ${pcCls}">${pct}% promedio</span>
+            </div>
+            <div class="islas-lista">${islasHTML}</div>
+            <div class="nino-total">
+                Total obtenido:
+                <span class="badge-estrella">⭐ ${n.total_estrellas} estrellas</span>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    cont.innerHTML = '';
+    cont.appendChild(grid);
+
+    // Animar barras al entrar
+    requestAnimationFrame(() => {
+        document.querySelectorAll('.barra-fill').forEach(b => {
+            const w = b.style.width; b.style.width = '0';
+            setTimeout(() => b.style.width = w, 50);
+        });
+    });
+}
+
+function escapeHTML(str) {
+    return (str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+cargarReporte();
+</script>
+</body>
+</html>
